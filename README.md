@@ -43,9 +43,9 @@ The gap between real and best routes is the helper's **excess threat**, in threa
 
 Real Madrid against Tenerife: a pick-and-roll is run by Campazzo and Tavares, and a shot at the rim is taken by Tavares.
 
-![Actual and best path of the helper](figures/path_59114.gif)
+![Actual and best path of the three helpers](figures/paths.gif)
 
-*Abromaitis: the real route (orange) against the best route (blue), with each attacker's threat.*
+*Abromaitis, Giedraitis and Mills: each helper's real route (solid line) against his best route (dashed line, same colour), with each attacker's threat.*
 
 Abromaitis starts near Okeke. Ground is given up toward the basket early in the action, and Okeke is left as a live outlet. Had the position been held, the threat in the area would have stayed around 0.2 instead of 0.6 to 0.9. Later, on the better route, the rolling Tavares is met sooner. Once the ball is held by Tavares inside, the two routes cost the same: the chance to help had already passed.
 
@@ -88,7 +88,7 @@ jupyter notebook walkthrough.ipynb
 The possession's results are reproduced by running the cells of Part 1 (about 15 minutes on two cores). The animation can be redrawn with:
 
 ```bash
-HELPER_ID=59114 python scripts/make_gifs.py
+python scripts/make_gifs.py
 ```
 
 Part 2 of the notebook reruns the full game (about two hours on two cores) and draws the scatterplot; set `USE_STORED_RESULTS = True` there to draw it from the stored results in `results/game` instead. See `DECISIONS.md` and `PARAMETERS.md`.
