@@ -110,6 +110,7 @@ def p_pass_of(pid):
 # Value of a finish at the rim, by who stands in the lane (a 3.5 ft wide corridor from the receiver to the hoop).
 # Nobody in the lane: his open value. A defender in the lane: his average value (86% contested, 14% open, from b11).
 # The blocker stands farther from the hoop than the player's d80: the lane counts as free of blockers, and the finish and drive options get the league-average reset value.
+from scipy.special import expit as _xp, logit as _lg
 from scipy.optimize import brentq as _bq
 
 LOGIT_BRACKET = 6   # computation setting: the solver works on the logit scale, where +-6 is make rates of 0.25% to 99.75%; the solutions for the players lie between about -0.8 and 0.5, so any wider bracket gives the same answers
