@@ -1,6 +1,3 @@
-# [Title to be decided]
-Measuring help defense on the Pick & Roll
-
 ## Introduction
 Defense is notoriously hard to measure in basketball, mainly because it is about things that didn't happen: the pass that was never thrown, the layup that never became available. Most attempts so far have focused on the whole team or on the player defending the ball.
 
