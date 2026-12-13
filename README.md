@@ -39,9 +39,9 @@ The gap between real and best routes is the helper's **excess threat**, in threa
 
 Real Madrid against Tenerife: a pick-and-roll is run by Campazzo and Tavares, and a shot at the rim is taken by Tavares.
 
-![Actual and best path of the three helpers](figures/paths.gif)
+![Actual and best path of Abromaitis](figures/paths.gif)
 
-*Abromaitis, Giedraitis and Mills: each helper's real route (solid line) against his best route (dashed line, same colour), with each attacker's threat.*
+*Abromaitis: his real route (solid line) against his best route (dashed line), the area he is responsible for on the real route (shaded), and each attacker's threat.*
 
 Abromaitis starts near Okeke. Ground is given up toward the basket early in the action, and Okeke is left as a live outlet. Had the position been held, the threat in the area would have stayed around 0.2 instead of 0.6 to 0.9. Later, on the better route, the rolling Tavares is met sooner. Once the ball is held by Tavares inside, the two routes cost the same: the chance to help had already passed.
 
