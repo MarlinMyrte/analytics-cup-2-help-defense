@@ -57,8 +57,25 @@ RADII = (0, 1, 2, 3)
 NRING, NRING_C = 8, 4   # points on each release ring / catch ring
 if config.PROFILE == 'game': N_DRAWS, NRING, NRING_C = (config.GAME_SETTINGS[k] for k in ('N_DRAWS', 'NRING', 'NRING_C'))      # the cheaper settings of the game run (config.GAME_SETTINGS)
 R90 = float(np.sqrt(-2 * np.log(0.1)))   # a 2-D normal with per-axis sd s has 90% of its draws within R90 * s; predError is the 90% bound on the tracking error (SkillCorner data dictionary), so sd = predError / R90
+
+# Height of the ball at the fractions `along` of its flight over a pass of the given length: a parabola from the release height Z0 over the peak (at the midpoint of the flight: 4u(1-u) = 1 at u = 0.5). Used for: mc4 and the interception in the walkthrough picture of the pass model.
+def ball_height(length, along):
+    peak = np.interp(length, PEAK_D, PEAK_Z)
+    return Z0 + 4 * (np.atleast_1d(peak) - Z0)[:, None] * along[None, :] * (1 - along[None, :])
+
+# A defender's horizontal reach at a spot of the pass: his arm, kept in full beyond DREL from the passer and fading out near him (on the side away from the pass), and fading in along the lane from the passer out to SDIR. side: 0-1 share of his position that lies toward the pass; d_passer: his distance to the passer; lane_dist: distance of the spot from the passer. Used for: mc4 and the interception in the walkthrough picture of the pass model.
+def arm_reach(arm, side, d_passer, lane_dist):
+    w = 1 - (1 - side) * np.clip(d_passer / DREL, 0, 1); g = np.clip(lane_dist / SDIR, 0, 1)
+    return arm * (1 - (1 - w) * (1 - g))
+
+# Can a defender get a hand on the ball at a spot of its flight? He must cover the distance to it (less his arm reach) before the ball gets there (plus the passer's wind-up), and the ball must be low enough for his hand. Used for: mc4 and the interception in the walkthrough picture of the pass model.
+def hand_on_ball(dist, toward, arm_eff, t_ball, wind_up, height, hand):
+    reach = CM2.dist_covered(np.maximum(t_ball + wind_up, 0), toward, PROFILE) >= np.maximum(dist - arm_eff, 0)
+    return reach & (height <= hand)
+
 # Evenly spaced points on a circle of radius r. Used for: the release and catch spots in mc4.
 def _ring(r, n): return [r * np.array([np.cos(a), np.sin(a)]) for a in np.linspace(0, 2 * np.pi, n, endpoint=False)]
+
 # Monte Carlo of a pass: in each draw, can any defender reach the ball? Returns a 4 x 4 table of release and catch spots. Used for: mc.
 def mc4(p0, r0, rv, defs, errs):
     N = N_DRAWS; WIND = wu(float(np.linalg.norm(r0 - p0))); rng = np.random.default_rng(SEED); J = len(defs); P0 = np.array([d[0] for d in defs]); V0 = np.array([d[1] for d in defs]); E = np.array(errs)
@@ -76,14 +93,12 @@ def mc4(p0, r0, rv, defs, errs):
         for j in need_end:
             e = rc + end[j][None, :]; vec_pass = e - s0[None, :]; Dk = np.linalg.norm(vec_pass, axis=1)
             pts = s0[None, None, :] + vec_pass[:, None, :] * U[None, :, None]; tb = U[None, :] * Dk[:, None] / vb[:, None]
-            pk = np.interp(Dk, PEAK_D, PEAK_Z); h = Z0 + 4 * (pk - Z0)[:, None] * U[None, :] * (1 - U[None, :])   # parabola from the release height Z0 over the peak (pk, at the midpoint of the flight: 4u(1-u) = 1 at u = 0.5)
+            h = ball_height(Dk, U)
             vec = pts[:, None, :, :] - pos[:, :, None, :]; dist = np.linalg.norm(vec, axis=3); unit = vec / np.maximum(dist[..., None], 1e-9)
             u = np.einsum('njkc,njc->njk', unit, np.broadcast_to(V0[None], (N, J, 2)))
             dirv = vec_pass / np.maximum(Dk[:, None], 1e-9); c = np.clip(np.einsum('njc,nc->nj', relv, dirv) / np.maximum(drel, 1e-9), 0, 1)
-            w = 1 - (1 - c) * np.clip(drel / DREL, 0, 1); g = np.clip(U[None, :] * Dk[:, None] / SDIR, 0, 1)               # w: how much reach he keeps next to the passer; g: fades out along the lane
-            arm_eff = arm[:, :, None] * (1 - (1 - w[:, :, None]) * (1 - g[:, None, :]))
-            d_eff = np.maximum(dist - arm_eff, 0); reach = CM2.dist_covered(np.maximum(tb[:, None, :] + WIND, 0), u, PROFILE) >= d_eff
-            hit = reach & (h[:, None, :] <= hand[:, :, None]); ANY[i, j] = hit.any(axis=2); NH[i, j] = hit.sum(axis=(1, 2))
+            arm_eff = arm_reach(arm[:, :, None], c[:, :, None], drel[:, :, None], (U[None, :] * Dk[:, None])[:, None, :])     # his reach at each spot of the flight (c: share of his position toward the pass, drel: his distance to the passer)
+            hit = hand_on_ball(dist, u, arm_eff, tb[:, None, :], WIND, h[:, None, :], hand[:, :, None]); ANY[i, j] = hit.any(axis=2); NH[i, j] = hit.sum(axis=(1, 2))
     cells = {}
     for R in RADII:
         for Rc in RADII:
