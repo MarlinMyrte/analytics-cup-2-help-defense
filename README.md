@@ -7,11 +7,11 @@ This project is an attempt to shed light on **help defense**. A model was built 
 
 ## How it works
 
-The provided data (tracking, Dynamic Events and season aggregates) was used to build five sub-models. What could have happened is simulated by them and fed into the main model.
+The provided data (tracking, Dynamic Events and season aggregates) was used to build four sub-models. What could have happened is simulated by them and fed into the main model.
 
 ### Physical model: where can a defender get to?
 
-Acceleration from a standstill and braking were measured from the tracking data. The resulting movement curve, at typical effort, determines who can be reached and which routes are possible.
+Player movements such as speed, acceleration and braking were measured from the tracking data and fitted by least squares. At typical effort, the curve determines who can be reached, which routes are possible and how far a defender can close out.
 
 ### Player tendency model: what would this attacker do?
 
@@ -19,11 +19,7 @@ From each player's season, estimates are made of which options tend to be chosen
 
 ### Pass model: can the ball get to him?
 
-For every possible pass, the ball's flight is played out in a **Monte Carlo simulation**, with a deflection attempted by each defender. Ball speed and arc are taken from real passes, and adjustments to the release point and the target are allowed for.
-
-### Closeout model: how open would he be? - delete
-
-The distance that can be closed by defenders before the shot goes up is estimated with the physical model.
+For every possible pass, the ball's flight is played out in a **Monte Carlo simulation**, with a deflection attempted by each defender. Ball speed and arc come from real passes. A soft-max over several release points and targets gives the chance that the pass completes.
 
 ### Shot quality model: what is that shot worth?
 
@@ -33,9 +29,9 @@ A **gradient-boosting re-creation of SkillCorner's shot quality** score. The spo
 
 A **threat** is assigned to each attacker: the chance that the ball is received, times the value of what would be done with it. Three questions are then answered:
 
-1. **Who can help?** Screens that tie up two defenders are separated by clustering from those where the screener leaves at once, which determines who is counted as a helper.
-2. **Who is each helper responsible for?** The attackers who can be reached first, drawn as a **time-to-reach Voronoi map**.
-3. **What was the best option?** The least threatening route is found with **dynamic programming**.
+1. **Who can help?** **K-means clustering** separates screens that tie up two defenders from those where the screener hardly takes part; this decides who counts as a helper.
+2. **Who is each helper responsible for?** The attackers who can be reached first, drawn as a **time-to-reach Voronoi map**. A helper's cost is the sum of the threats in his area.
+3. **What was the best option?** Over 12 steps of about 0.3 s, each reachable spot is priced by moving only the helper there; **dynamic programming** finds the cheapest route.
 
 The gap between real and best routes is the helper's **excess threat**, in threat-seconds.
 
@@ -53,7 +49,7 @@ An excess threat of 0.835 threat-seconds was recorded for Abromaitis, 22% of the
 
 ## The whole game
 
-The model is also applied to the last on-ball screen of every possession that led to a shot or shooting foul: 84 pick-and-rolls, 272 helper decisions.
+The model can be extended to a full game so that we can measure the players' behaviour as help defenders. A coarser search is used for this run as it's computationally heavy.
 
 ![Excess threat against threat exposure, one bubble per helper](figures/excess_threat_vs_exposure.png)
 
@@ -64,8 +60,6 @@ The model is also applied to the last on-ball screen of every possession that le
 - **Bottom left:** rarely exposed and manages well.
 - **Bottom right:** holds up under pressure.
 
-A coarser search is used for this run.
-
 ## Why it matters
 
 **For coaches,** "you were late" is turned into a moment, a spot on the floor and a size of mistake. Film review is narrowed, and across enough games it could be shown who leaves shooters early or arrives late to the roller.
@@ -74,26 +68,20 @@ A coarser search is used for this run.
 
 This should be read as a first step. Players cannot be rated from one game, no reaction by the offense to the alternative route is modelled, results are not graded against a team's game plan, jump shots are valued by spot and pressure rather than by shooter, and some inputs, such as arm reach, are assumed.
 
-## Run it
-
-Python 3.12+ and an internet connection are required; data is streamed from SkillCorner and not stored here.
+## How to run
 
 ```bash
+git clone https://github.com/MarlinMyrte/analytics-cup-2-help-defense.git
+cd analytics-cup-2-help-defense
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt jupyter
 jupyter notebook walkthrough.ipynb
 ```
 
-The possession's results are reproduced by running the cells of Part 1 (about 15 minutes on two cores). The animation can be redrawn with:
+Run all cells, with Jupyter started in the repository folder. Step 0 builds the derived data in `cache/` (about 5 minutes, first run only), Part 1 reproduces the possession (about 15 minutes on two cores) and Part 2 draws the scatterplot from `results/game`; set `USE_STORED_RESULTS = False` in step 11 to rerun the full game (about two hours). Results come from Python 3.13, NumPy 2.5.3, pandas 3.0.5, SciPy 1.18.1, scikit-learn 1.9.1, Matplotlib 3.11.2, Pillow 13.0.0.
 
-```bash
-python scripts/make_gifs.py
-```
-
-Part 2 of the notebook reruns the full game (about two hours on two cores) and draws the scatterplot; set `USE_STORED_RESULTS = True` there to draw it from the stored results in `results/game` instead. See `DECISIONS.md` and `PARAMETERS.md`.
-
-The project was built with NumPy, pandas, SciPy, scikit-learn, Matplotlib and Pillow. MIT license.
+See `DECISIONS.md` and `PARAMETERS.md`. MIT license.
 
 ## References
 
