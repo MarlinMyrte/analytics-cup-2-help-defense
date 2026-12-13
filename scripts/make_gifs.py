@@ -1,4 +1,5 @@
-"""Animated GIF of one helper of the pick: one court with every defender, the helper drawn twice (his actual path as a solid line and his best path as a dashed line, each leaving a trail), the area he is responsible for on his actual path (shaded) and the actual threat of each offensive player over time. Usage: python scripts/make_gifs.py   (HELPER_ID=<player id> picks the helper, the first helper of the pick by default; needs results/regret_<player id>.json)"""
+"""Animated GIF of one helper of the pick: one court with every defender, the helper drawn twice (his actual path as a solid line and his best path as a dashed line, each leaving a trail), the area he is responsible for on his actual path (shaded) and the actual threat of each offensive player over time. Usage: python scripts/make_gifs.py"""
+
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from src import config
 import time, json
@@ -10,12 +11,15 @@ from src.possession_setup import FLIP, HANDLER, HELPERS, NM, POSS, SCREENER, SHO
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt, matplotlib.patches as mp
 from matplotlib.lines import Line2D
 from PIL import Image
+
 RES=config.RESULTS + '/'; FIG=config.FIGURES + '/'
 PID=int(os.environ.get('HELPER_ID', HELPERS[0])); assert PID in HELPERS, 'HELPER_ID is not a helper of this pick'
+
 assert os.path.exists(RES+'regret_%d.json'%PID), 'no results/regret_%d.json found: run scripts/run_regret.py first'%PID
 COLOUR=dict(zip(HELPERS,['#e67e22','#8e6bbf','#d9567a','#3a9d8f']))[PID]      # colour of the helper (one per helper, up to four); his best path and his area have the same colour
 R=json.load(open(RES+'regret_%d.json'%PID)); F=R['F']; tt=np.array(F)/FPS; B=np.array([R['best'][str(k)] for k in range(len(F))])
 # Position of the best path at any frame, interpolated between its steps. Used for: drawing the best-path marker in every GIF picture.
+
 def bpos(f): return (np.interp(f/FPS,tt,B[:,0]),np.interp(f/FPS,tt,B[:,1]))
 gd=game_data(GAME); short=lambda t:t['teamName'].replace('Lenovo ','')      # team names for the title (the sponsor word is left out)
 clk=fr[WINDOW_FRAMES[0]-1]['clock']      # game clock (seconds left in the period) at the pick
@@ -28,6 +32,7 @@ AREA_COLS, AREA_ROWS = 190, 100      # resolution of the shaded area over the at
 AREA_ALPHA = .22     # transparency of the shaded area (display only)
 AREA_X, AREA_Y = np.meshgrid(np.linspace(-HALF_LEN,0,AREA_COLS),np.linspace(-HALF_WID,HALF_WID,AREA_ROWS)); AREA_SPOTS=np.c_[AREA_X.ravel(),AREA_Y.ravel()]
 PR=CM2.profile()
+
 # The spots of the half court that the helper reaches first on his actual path (every helper as tracked at this moment): a boolean grid. Used for: the shaded area of every GIF picture.
 def area_of_responsibility(sn):
     seconds=np.array([CM2.time_to_reach(np.array(sn['def'][h]['xy'],float),np.array(sn['def'][h]['v'],float),AREA_SPOTS,PR) for h in HELPERS])
@@ -39,6 +44,7 @@ for i,f in enumerate(frames):
         off={NM[p]:list(map(float,o['xy'])) for p,o in sn['off'].items()},de={NM[n]:list(map(float,o['xy'])) for n,o in sn['def'].items() if n!=PID},
         ball=[float(x) for x in np.array(sn['ball'],float)[:2]] if sn.get('ball') is not None else None,Ta=DH.threats(f)))
     if i%10==0: print(i,len(frames),'%.0f s'%(time.time()-t0),flush=True)
+
 # Draws one GIF picture: the court, the helper's area of responsibility, every offensive player with his actual threat, the other defenders, and the helper's actual path (solid, filled square) and best path (dashed, hollow square) with the trail each has left so far. Used for: every picture of the GIF.
 def picture(ax,k):
     d=data[k]; T=d['Ta']; draw_court(ax)
@@ -54,6 +60,7 @@ def picture(ax,k):
     ax.text(d['a'][0]-2,d['a'][1],NM[PID],ha='right',va='center',fontsize=7.5,fontweight='bold',color=COLOUR,zorder=7)
     if d['ball'] is not None: ax.plot(*d['ball'],'o',c='#eb6834',ms=6,mec='w',zorder=7)
     ax.set_title('%.2f s from the shot (frame %d)'%((SHOT_FRAME-d['f'])/FPS,d['f']),fontsize=9.5)
+
 # Legend of the GIF (two columns), drawn once under every picture; the colour bar of the threat is drawn under the court.
 LEG1=[Line2D([],[],marker='o',ls='',mfc='#fdd27a',mec='#9a9a9a',ms=11,label='Offense (colour = actual threat)'),Line2D([],[],marker='s',ls='',mfc='#b9b6aa',mec='none',ms=11,label='Other defense')]
 LEG2=[Line2D([],[],marker='s',ls='',mfc=COLOUR,mec=COLOUR,alpha=.4,ms=11,label='Area of responsibility (actual path)'),Line2D([],[],marker='s',ls='-',mfc=COLOUR,c=COLOUR,mec='k',ms=9,label='%s, actual path'%NM[PID]),Line2D([],[],marker='s',ls='--',mfc='white',c=COLOUR,mec=COLOUR,ms=9,label='Best help path (dashed, hollow, same colour)')]
