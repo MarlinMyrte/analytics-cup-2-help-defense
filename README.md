@@ -80,9 +80,3 @@ jupyter notebook walkthrough.ipynb
 ```
 
 Run all cells, with Jupyter started in the repository folder. Step 0 builds the derived data in `cache/` (about 5 minutes, first run only), Part 1 reproduces the possession (about 15 minutes on two cores) and Part 2 draws the scatterplot from `results/game`; set `USE_STORED_RESULTS = False` in step 11 to rerun the full game (about two hours). Results come from Python 3.13, NumPy 2.5.3, pandas 3.0.5, SciPy 1.18.1, scikit-learn 1.9.1, Matplotlib 3.11.2, Pillow 13.0.0.
-
-See `DECISIONS.md` and `PARAMETERS.md`. MIT license.
-
-## References
-
-- SkillCorner Open Data, Basketball: https://github.com/SkillCorner/opendata-basketball
