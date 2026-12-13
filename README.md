@@ -64,9 +64,9 @@ The model can be extended to a full game so that we can measure the players' beh
 
 **For analysts,** a candidate help-defense metric is offered, built from its own data. Shot quality is extended from the shot taken to the shots that were available.
 
-## Limitations
+## Conclusion
 
-This should be read as a first step. Players cannot be rated from one game, results are not graded against a team's game plan, many parameters can be tweaked and the reactive nature of the game is not considered in hindsight.
+We built a model that finds what a help defender could have done better in Pick & Roll scenarios and how much his choices cost him. It adjusts for each player and for many ways a possession could play out. It is a first step towards an objective, explainable number for help defense and it should be read as such as it is limited by choices of a team's game plan and the reactive nature of the game which is not considered in hindsight.
 
 ## How to run
 
@@ -75,7 +75,7 @@ git clone https://github.com/MarlinMyrte/analytics-cup-2-help-defense.git
 cd analytics-cup-2-help-defense
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt jupyter
+%pip install -r requirements.txt jupyter
 jupyter notebook walkthrough.ipynb
 ```
 
