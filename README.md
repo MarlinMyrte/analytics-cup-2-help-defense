@@ -80,7 +80,4 @@ jupyter notebook walkthrough.ipynb
 ```
 
 Run walkthrough.ipynb with Jupyter started in the repository folder.
-Measured computation time:
-- Step 0: ~ 5 minutes
-- Part 1: ~ 15 minutes (one possession)
-- Part 2: ~ 2 hours (full game); set `USE_STORED_RESULTS = True` in step 11 to rerun from already computed data.
+**Important:** Step 2 in the notebook takes ~2 hours to run. Setting `USE_STORED_RESULTS = True` in step 11 will use already computed data to run faster. Default is Setting `USE_STORED_RESULTS = False`
