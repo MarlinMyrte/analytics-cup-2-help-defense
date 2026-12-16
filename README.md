@@ -66,6 +66,7 @@ The model can be extended to a full game so that we can measure the players' beh
 We built a model that finds what a help defender could have done better in Pick & Roll scenarios and how much his choices cost him. It adjusts for each player and for many ways a possession could play out. It is a first step towards an objective, explainable number for help defense and it should be read as such as it is limited by choices of a team's game plan and the reactive nature of the game which is not considered in hindsight.
 
 ## How to run
+Requires Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/MarlinMyrte/analytics-cup-2-help-defense.git
