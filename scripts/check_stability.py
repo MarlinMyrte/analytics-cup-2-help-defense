@@ -1,6 +1,6 @@
-"""How far the results of the game run can be trusted: the sampling noise of the player results and the effect of the model settings.
+"""Validation: the sampling noise of the player results and the effect of the model settings.
 1. Bootstrap: the helper situations of every player (result files of the game run) are resampled with replacement BOOTSTRAP_DRAWS times; the 95% interval of his excess threat % and exposure is printed and written to results/game/player_intervals.csv. The difference between the two players of PAIR is bootstrapped the same way.
-2. Settings: the shown possession (results/regret_<id>.json, written by the notebook's Part 1) against the same pick in the game run (results/game): excess threat and its share of the actual cost.
+2. Settings: the shown possession against the same pick in the game run (results/game): excess threat and its share of the actual cost.
 Situations are resampled as if independent of each other (helpers of the same pick are not)."""
 
 import os, sys, glob, json, csv; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
