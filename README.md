@@ -9,7 +9,7 @@ Four sub-models try to model Basketball, simulating what could have happened and
 
 ### Physical model: where can a defender get to?
 
-Player movements such as speed, acceleration and braking were measured from the tracking data and fitted by least squares. The curve determines who can be reached, which routes are possible and how far a defender can close out at typical effort. A time-to-reach Voronoi map is created to define the helpers' area of responsibility. 
+Player movements such as speed, acceleration and braking were measured from the tracking data and fitted by least squares. The curve determines who can be reached and how far a defender can close out at typical effort. A time-to-reach Voronoi map is created to define the helpers' area of responsibility. 
 
 ### Player tendency model: what would this attacker do?
 
@@ -33,7 +33,7 @@ The gap between real and best routes is the helper's Excess threat, in threat-se
 
 ## Results: the Campazzo possession
 
-We're demonstrating the model using a Pick & Roll run by Campazzo and Tavares in the Real Madrid against Tenerife game.
+Example: a Campazzo–Tavares Pick & Roll, Real Madrid vs Tenerife.
 
 ![Actual and best path of Abromaitis](figures/paths.gif)
 
@@ -80,4 +80,5 @@ jupyter notebook walkthrough.ipynb
 ```
 
 Run walkthrough.ipynb with Jupyter started in the repository folder.
-**Important:** Step 2 in the notebook takes ~2 hours to run. Setting `USE_STORED_RESULTS = True` in step 11 will use already computed data to run faster. Default is Setting `USE_STORED_RESULTS = False`.
+
+**Important:** Part 2 in the notebook takes ~2 hours to run. Setting `USE_STORED_RESULTS = True` in step 11 will use already computed data to run faster. Default is Setting `USE_STORED_RESULTS = False`.
