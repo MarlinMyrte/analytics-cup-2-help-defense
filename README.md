@@ -1,11 +1,11 @@
 ## Introduction
 Defense is notoriously hard to measure in basketball, mainly because it is about things that didn't happen: the pass that was never thrown, the layup that never became available. Most attempts so far have focused on the whole team or on the player defending the ball.
 
-This project is an attempt to shed light on help defense. A model was built to measure how effective the help was especially on Pick & Roll actions, around one question: how much more dangerous was the offense made by where the helper was, compared with the best that could have been done?
+This project is an attempt to shed light on help defense. A model was built to measure how effective the help was on Pick & Roll actions, around one question: how much more dangerous was the offense made by where the helper was, compared with the best that could have been done?
 
 ## Methodology
 
-The provided data was used to build four sub-models that try to model Basketball. What could have happened is simulated by them and fed into the main model.
+Four sub-models try to model Basketball, simulating what could have happened and feeding the main model. 
 
 ### Physical model: where can a defender get to?
 
@@ -43,13 +43,13 @@ Abromaitis starts near Okeke. Ground is given up toward the basket early in the 
 
 An excess threat of 0.835 threat-seconds was recorded for Abromaitis, 22% of the threat allowed and most of it comes from not moving earlier towards Tavares.
 
-## The whole game
+## Full game
 
 The model can be extended to a full game so that we can measure the players' behaviour as help defenders. A coarser search is used for this run as it's computationally heavy.
 
 ![Excess threat against threat exposure, one bubble per helper](figures/excess_threat_vs_exposure.png)
 
-*One bubble per player with at least five helper situations: how much threat was in the player's area per second (across) and the share of it that could have been avoided (up). Dashed lines are the medians.*
+*One bubble per player with at least five helper situations: threat in his area per second (across) and the share that could have been avoided (up). Dashed lines: medians.*
 
 - Abromaitis: He is exposed to heavy threat more than almost anyone, and he still gives away a lot of it
 - Giedraitis & Shermadini: They rarely have much threat to cover, and what they give away is small
@@ -63,7 +63,7 @@ A bootstrap over each player's situations shows wide 95% intervals: only Lyles c
 
 **For coaches and teams,** "you were late" is turned into a moment, a spot on the floor and a size of mistake. Film review is narrowed, and across enough games it could be shown who leaves shooters early or arrives late to the roller.
 
-**For analysts,** a candidate help-defense metric is offered, built from its own data. Shot quality is extended from the shot taken to the shots that were available.
+**For analysts,** a candidate help-defense metric, with shot quality extended from the shot taken to the shots that were available.
 
 ## Conclusion
 
@@ -80,4 +80,4 @@ jupyter notebook walkthrough.ipynb
 ```
 
 Run walkthrough.ipynb with Jupyter started in the repository folder.
-**Important:** Step 2 in the notebook takes ~2 hours to run. Setting `USE_STORED_RESULTS = True` in step 11 will use already computed data to run faster. Default is Setting `USE_STORED_RESULTS = False`
+**Important:** Step 2 in the notebook takes ~2 hours to run. Setting `USE_STORED_RESULTS = True` in step 11 will use already computed data to run faster. Default is Setting `USE_STORED_RESULTS = False`.
