@@ -48,7 +48,7 @@ Every Python file in the submission, what it does, and every number it uses with
 | `threat_model` | threat = P(gets the ball) x ShotQuality value |
 | `help_setup` | threat per player and frame |
 
-**scripts**: `run_regret.py` (best path and excess threat of one helper; `HELPER_ID=<player id>`; with `HELPDEF_PROFILE=game` and `PICK_ID=<pick id>` one helper of one pick of the game), `run_game.py` (every helper of every pick of the game, resumable; 272 results in `results/game`), `make_player_plot.py` (excess threat against exposure, one bubble per player), `make_gifs.py` (`HELPER_ID=<player id>`). Results and figures are named by player id: `results/regret_<id>.json`, `figures/path_<id>.gif`.
+**scripts**: `run_regret.py` (best path and excess threat of one helper; `HELPER_ID=<player id>`; with `HELPDEF_PROFILE=game` and `PICK_ID=<pick id>` one helper of one pick of the game), `run_game.py` (every helper of every pick of the game, resumable; 272 results in `results/game`), `make_player_plot.py` (excess threat against exposure, one bubble per player), `check_stability.py` (bootstrap intervals of the players and the effect of the model settings), `make_gifs.py` (`HELPER_ID=<player id>`). Results and figures are named by player id: `results/regret_<id>.json`, `figures/path_<id>.gif`.
 
 **walkthrough.ipynb, part 1** (steps 0 to 8): the analysis step by step, one cell per step, calling the code above. It builds the derived files, runs `scripts/run_regret.py` for every helper in `possession_setup.HELPERS` and shows the values of those runs; it reads no stored result and holds no model code and no numbers of its own. All cells take about 15 minutes.
 
@@ -323,6 +323,16 @@ Output: `game_picks.json` (84 picks: 63 engaged, 21 clear; 81 end in a shot, 3 i
 | DP rounds | until the route consists only of priced moves | | |
 | time bracket, halvings | 8 s, 30 | `physical_model.time_to_reach`: time a helper needs to reach a spot; one solver for responsibility (`run_regret`) and for the GIF's players and shaded cells | P |
 | responsibility | Voronoi partition of the court among the helpers, with the time to reach a spot (`time_to_reach`) as distance: each player belongs to the helper who reaches him first | | D |
+
+**check_stability** (`scripts/check_stability.py`: how far the results of the game run can be trusted; it reads the result files only and runs in seconds)
+| Parameter | Value | What it does | Origin |
+|---|---|---|---|
+| MIN_SITUATIONS | 5 | same as `make_player_plot`: a player with fewer helper situations is left out | A |
+| BOOTSTRAP_DRAWS | 5000 | resamples of each player's situations (with replacement); the situations are treated as independent of each other, although helpers of the same pick are not | A |
+| BOOTSTRAP_SEED | 0 | seed of the resampling, so that the intervals are the same on every run | A |
+| INTERVAL | 2.5 and 97.5 percentiles | the 95% interval of excess threat % and of exposure | A |
+| PAIR | Abromaitis, Tavares | the two players whose difference in excess threat % is resampled (each player on his own, independently) | A |
+| settings comparison | shown possession (`results/regret_<id>.json`) against the same pick in `results/game` | excess threat and its share of the actual cost under the two sets of model settings | C |
 
 **make_gifs**: colours, sizes; the helper is `HELPER_ID` (the first helper of the pick by default); the shaded area is the spots he reaches first on his actual path, with the other helpers as tracked (time to reach from `CM2.profile()`), drawn on a `AREA_COLS` × `AREA_ROWS` = 190 × 100 grid with transparency `AREA_ALPHA` 0.22 | P (display only); the court is drawn by `court_plot.draw_court` from `HALF_LEN`, `HALF_WID`, the three-point line and FIBA markings (lane 5.8 × 4.9 m, free-throw circle 2.0 m radius, rim 0.75 ft, backboard 2.55 ft behind the rim centre and 6 ft wide, 2 ft of floor around the lines) | P; `GIF_STEP` 2 frames between the GIF's pictures, `GIF_DURATION_MS` 250 ms each picture stays on screen, `THREAT_MAX` 1.9 the threat at which a circle's colour and size stop growing and where the colour bar ends (a display scale, not a model value) | P. The GIF's title, subtitle, legend and colour bar are built from the data (teams, players, period, clock, frame, shot frame, threats).
 

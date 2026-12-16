@@ -52,8 +52,10 @@ The model can be extended to a full game so that we can measure the players' beh
 *One bubble per player with at least five helper situations: how much threat was in the player's area per second (across) and the share of it that could have been avoided (up). Dashed lines are the medians.*
 
 - Abromaitis: He is exposed to heavy threat more than almost anyone, and he still gives away a lot of it
-- Giedraitis & Shermadini: He seldom has much threat to cover, and what he gives away is small
+- Giedraitis & Shermadini: They rarely have much threat to cover, and what they give away is small
 - Tavares: He covers as much threat as Abromaitis, yet he leaves very little on the table. His routes stay close to the best ones even in the hardest spots.
+
+**How far to trust it.** A bootstrap over each player's situations shows wide 95% intervals: only Lyles clearly differs from the median, and Abromaitis is likely, not certainly, above Tavares. With the coarser game settings, Abromaitis' excess on the shown possession is 1.221 threat-seconds (28%) instead of 0.835 (22%): the sizes move, the order of the three helpers does not. The best path is judged in hindsight, and the offense does not react to it.
 
 ## Why it matters
 
